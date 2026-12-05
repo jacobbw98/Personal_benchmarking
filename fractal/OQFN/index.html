@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ABYSSAL — Infinite Zoom Fractal Studio</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Main WebGL2 Viewport -->
+  <canvas id="fractal-canvas"></canvas>
+
+  <!-- Feature 3: Transparent Orbit Web & Phase-Space Overlay -->
+  <canvas id="orbit-overlay"></canvas>
+
+  <!-- Feature 1: Split-View Draggable Divider -->
+  <div id="split-divider" class="split-divider hidden" title="Drag to compare Formula / Palette A vs B">
+    <div class="split-handle">
+      <span>A</span><span class="split-bar"></span><span>B</span>
+    </div>
+  </div>
+
+  <!-- Top-Left HUD -->
+  <header id="hud-top-left" class="glass hud-card">
+    <div class="brand-row">
+      <span class="brand-dot"></span>
+      <h1>ABYSSAL</h1>
+      <span id="badge-formula" class="badge badge-cyan">Mandelbrot</span>
+      <span id="badge-precision" class="badge badge-violet">128-bit</span>
+      <span id="badge-orbit-status" class="badge badge-muted hidden">Computing Orbit…</span>
+    </div>
+    <div class="metrics-row">
+      <div class="metric">
+        <span class="metric-label">ZOOM</span>
+        <span id="readout-zoom" class="metric-val">1.00×</span>
+      </div>
+      <div class="metric">
+        <span class="metric-label">ITER</span>
+        <span id="readout-iter" class="metric-val">256</span>
+      </div>
+      <div class="metric">
+        <span class="metric-label">CENTER</span>
+        <span id="readout-center" class="metric-val mono-trim">-0.500000 + 0.000000i</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Top-Right Quick Action Bar -->
+  <nav id="hud-top-right" class="glass quick-bar">
+    <button id="btn-autodive" class="qbtn" title="Autopilot Beauty-Seeker Zoom (Space)">
+      <span class="qdot"></span>Auto-Dive
+    </button>
+    <button id="btn-sound" class="qbtn" title="Fractal Audio Synthesizer">Soundscape</button>
+    <button id="btn-julia" class="qbtn active" title="Live Julia Portal (J)">Julia</button>
+    <button id="btn-orbit-web" class="qbtn" title="Orbital Trajectory Web (O)">Orbit Web</button>
+    <button id="btn-relief" class="qbtn" title="3D Relief Lighting (3)">3D Relief</button>
+    <button id="btn-split" class="qbtn" title="Split-View Comparator (S)">Split-View</button>
+    <button id="btn-nebula" class="qbtn" title="Nebulabrot Monte-Carlo Mode">Nebulabrot</button>
+    <button id="btn-snapshot" class="qbtn" title="Export 4K PNG Snapshot">4K PNG</button>
+    <button id="btn-record" class="qbtn" title="Record WebM Video">Rec</button>
+    <button id="btn-reset" class="qbtn" title="Reset View (R)">Reset</button>
+    <button id="btn-toggle-drawer" class="qbtn accent" title="Toggle Studio Drawer">Studio ▾</button>
+    <button id="btn-hide-hud" class="qbtn" title="Hide All HUD (H)">HUD</button>
+  </nav>
+
+  <!-- Bottom-Left Feature 11: Math Telemetry & Fractal Dimension -->
+  <aside id="hud-telemetry" class="glass hud-card telemetry-card">
+    <div class="tele-header">
+      <span>TELEMETRY</span>
+      <span id="tele-dimension" class="badge badge-cyan">D = 1.42</span>
+    </div>
+    <canvas id="histogram-canvas" width="220" height="48"></canvas>
+    <div class="tele-footer">
+      <span id="tele-interior">Interior: 0.0%</span>
+      <span id="tele-orbit-info">Hover to inspect orbit</span>
+    </div>
+  </aside>
+
+  <!-- Bottom-Right Feature 2: Live Dual-Space Julia Portal -->
+  <aside id="hud-julia" class="glass hud-card julia-card">
+    <div class="julia-header">
+      <span>JULIA PORTAL</span>
+      <div class="julia-actions">
+        <button id="btn-julia-lock" class="mini-btn" title="Lock/Unlock Seed">Lock</button>
+        <button id="btn-julia-teleport" class="mini-btn accent" title="Enter this Julia Set">Enter</button>
+      </div>
+    </div>
+    <canvas id="julia-canvas" width="210" height="210"></canvas>
+    <div id="julia-seed-readout" class="julia-seed">c = -0.5000 + 0.0000i</div>
+  </aside>
+
+  <!-- Collapsible Right Control Drawer -->
+  <aside id="studio-drawer" class="glass drawer">
+    <div class="drawer-tabs">
+      <button class="tab-btn active" data-tab="formula">Formula</button>
+      <button class="tab-btn" data-tab="color">Color</button>
+      <button class="tab-btn" data-tab="fx">FX &amp; Optics</button>
+      <button class="tab-btn" data-tab="explore">Explore</button>
+      <button class="tab-btn" data-tab="studio">Studio</button>
+    </div>
+
+    <div class="drawer-body">
+      <!-- TAB 1: FORMULA & MORPH LAB -->
+      <section class="tab-pane active" data-pane="formula">
+        <div class="control-group">
+          <label>Built-in Infinite-Zoom Function (Perturbation)</label>
+          <select id="select-formula">
+            <option value="mandelbrot">Mandelbrot — z² + c</option>
+            <option value="burning_ship">Burning Ship — (|x|+i|y|)² + c</option>
+            <option value="tricorn">Tricorn — conj(z)² + c</option>
+            <option value="cubic">Cubic Multibrot — z³ + c</option>
+            <option value="quartic">Quartic Multibrot — z⁴ + c</option>
+            <option value="celtic">Celtic — |x²−y²| + i·2xy + c</option>
+            <option value="perp_ship">Perpendicular Ship — (x−i|y|)² + c</option>
+            <option value="phoenix">Phoenix — z² + c + p·zₙ₋₁</option>
+          </select>
+        </div>
+
+        <div class="control-row">
+          <div class="control-group">
+            <label>Max Iterations <span id="val-max-iter">512</span></label>
+            <input id="range-max-iter" type="range" min="64" max="16000" step="16" value="512" />
+          </div>
+          <div class="control-group checkbox-inline">
+            <label><input id="chk-auto-iter" type="checkbox" checked /> Auto-Scale w/ Zoom</label>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <label>User Parameter p <span id="val-param-p">-0.50</span></label>
+          <input id="range-param-p" type="range" min="-2.0" max="2.0" step="0.01" value="-0.5" />
+        </div>
+
+        <hr class="sep" />
+
+        <div class="control-group">
+          <div class="label-row">
+            <label>Custom Expression Compiler</label>
+            <label class="toggle-chip"><input id="chk-custom-mode" type="checkbox" /> Enable Custom</label>
+          </div>
+          <select id="select-custom-preset">
+            <option value="">-- Choose Preset --</option>
+          </select>
+          <div class="expr-row">
+            <input id="input-custom-expr" type="text" value="sin(z) + c" spellcheck="false" placeholder="e.g. z^2 + c, sin(z) + c" />
+            <button id="btn-apply-expr" class="mini-btn accent">Compile</button>
+          </div>
+          <label class="checkbox-inline"><input id="chk-convergent" type="checkbox" /> Convergent Mode (Newton / Nova)</label>
+          <div id="expr-status" class="status-msg"></div>
+        </div>
+
+        <hr class="sep" />
+
+        <div class="control-group">
+          <div class="label-row">
+            <label>Feature 1: Formula Morph Lab</label>
+            <span id="val-morph-t">0%</span>
+          </div>
+          <select id="select-morph-target">
+            <option value="burning_ship">Morph Target: Burning Ship</option>
+            <option value="tricorn">Morph Target: Tricorn</option>
+            <option value="cubic">Morph Target: Cubic z³ + c</option>
+            <option value="celtic">Morph Target: Celtic</option>
+            <option value="sin">Morph Target: sin(z) + c</option>
+            <option value="mandelbrot">Morph Target: Mandelbrot</option>
+          </select>
+          <input id="range-morph-t" type="range" min="0" max="1" step="0.01" value="0" />
+          <div class="hint">Homotopy blend between Formula A and Target B (direct GPU mode when &gt; 0%).</div>
+        </div>
+
+        <div class="control-group">
+          <div class="label-row">
+            <label>Julia Mode</label>
+            <button id="btn-exit-julia" class="mini-btn">Exit Julia</button>
+          </div>
+          <div id="julia-mode-status" class="hint">Currently in Parameter Space (M-Set). Click "Enter" on Julia Portal to dive into a Julia set.</div>
+        </div>
+      </section>
+
+      <!-- TAB 2: COLOR & CHROMA ALCHEMY -->
+      <section class="tab-pane" data-pane="color">
+        <div class="control-group">
+          <label>Palette Preset (Side A)</label>
+          <select id="select-palette"></select>
+        </div>
+
+        <div class="control-group">
+          <label>Split-View Compare Palette (Side B)</label>
+          <select id="select-palette-b"></select>
+        </div>
+
+        <div class="control-row">
+          <div class="control-group">
+            <label>Phase <span id="val-pal-phase">0.00</span></label>
+            <input id="range-pal-phase" type="range" min="0" max="1" step="0.005" value="0" />
+          </div>
+          <div class="control-group">
+            <label>Density <span id="val-pal-freq">1.00</span></label>
+            <input id="range-pal-freq" type="range" min="0.2" max="5.0" step="0.05" value="1.0" />
+          </div>
+        </div>
+
+        <div class="control-row checks-grid">
+          <label><input id="chk-pal-cycle" type="checkbox" /> Cycle Colors</label>
+          <label><input id="chk-hist-eq" type="checkbox" checked /> Histogram EQ</label>
+          <label><input id="chk-audio-color" type="checkbox" /> Audio-Reactive</label>
+        </div>
+
+        <hr class="sep" />
+
+        <div class="control-group">
+          <label>Multi-Stop Gradient Editor</label>
+          <div id="gradient-preview" class="gradient-preview"></div>
+          <div id="gradient-stops" class="stops-list"></div>
+          <button id="btn-add-stop" class="mini-btn">+ Add Color Stop</button>
+        </div>
+
+        <hr class="sep" />
+
+        <div class="control-group">
+          <label>Feature 12: Chroma Alchemy</label>
+          <div class="alchemy-row">
+            <select id="select-harmony-mode">
+              <option value="bioluminescent">Bioluminescent</option>
+              <option value="cyberpunk">Cyberpunk</option>
+              <option value="analogous">Analogous</option>
+              <option value="triadic">Triadic</option>
+              <option value="split">Split-Complementary</option>
+              <option value="tetradic">Tetradic</option>
+            </select>
+            <button id="btn-gen-harmony" class="mini-btn accent">Generate</button>
+          </div>
+          <label class="file-upload-btn">
+            Extract Palette from Image (K-Means)
+            <input id="input-palette-image" type="file" accept="image/*" hidden />
+          </label>
+        </div>
+      </section>
+
+      <!-- TAB 3: FX, OPTICS, 3D RELIEF & NEBULABROT -->
+      <section class="tab-pane" data-pane="fx">
+        <div class="control-group">
+          <div class="label-row">
+            <label>Feature 5: 3D Relief Lighting</label>
+            <label class="toggle-chip"><input id="chk-relief" type="checkbox" /> Active</label>
+          </div>
+          <div class="control-row">
+            <div class="control-group">
+              <label>Light X <span id="val-light-x">0.35</span></label>
+              <input id="range-light-x" type="range" min="0" max="1" step="0.01" value="0.35" />
+            </div>
+            <div class="control-group">
+              <label>Light Y <span id="val-light-y">0.72</span></label>
+              <input id="range-light-y" type="range" min="0" max="1" step="0.01" value="0.72" />
+            </div>
+          </div>
+          <div class="control-row">
+            <div class="control-group">
+              <label>Bump <span id="val-bump">3.5</span></label>
+              <input id="range-bump" type="range" min="0.5" max="12" step="0.1" value="3.5" />
+            </div>
+            <div class="control-group">
+              <label>Gloss <span id="val-gloss">0.55</span></label>
+              <input id="range-gloss" type="range" min="0" max="1" step="0.02" value="0.55" />
+            </div>
+          </div>
+        </div>
+
+        <hr class="sep" />
+
+        <div class="control-group">
+          <label>Feature 6: Geometric Orbit Traps</label>
+          <select id="select-trap">
+            <option value="0">None</option>
+            <option value="1">Crosshair Axes</option>
+            <option value="2">Circle / Ring</option>
+            <option value="3">Pickover Stalks</option>
+            <option value="4">Golden Spiral</option>
+            <option value="5">Star Polygon</option>
+            <option value="6">Grid Lattice</option>
+          </select>
+          <div class="control-row">
+            <div class="control-group">
+              <label>Trap Mix <span id="val-trap-mix">0.65</span></label>
+              <input id="range-trap-mix" type="range" min="0" max="1" step="0.02" value="0.65" />
+            </div>
+            <div class="control-group">
+              <label>Trap Scale <span id="val-trap-scale">1.0</span></label>
+              <input id="range-trap-scale" type="range" min="0.2" max="4.0" step="0.05" value="1.0" />
+            </div>
+          </div>
+        </div>
+
+        <hr class="sep" />
+
+        <div class="control-group">
+          <label>Feature 8: Optics &amp; Coordinate Lenses</label>
+          <select id="select-optics">
+            <option value="0">None (Euclidean)</option>
+            <option value="1">Log-Polar Unwrap</option>
+            <option value="2">Kaleidoscope Mirrors</option>
+            <option value="3">Möbius Warp</option>
+            <option value="4">Droste Conformal Spiral</option>
+          </select>
+          <label>Lens Strength / Folds <span id="val-optics-param">0.50</span></label>
+          <input id="range-optics-param" type="range" min="0" max="1" step="0.01" value="0.5" />
+        </div>
+
+        <hr class="sep" />
+
+        <div class="control-group">
+          <label>Feature 9: Nebulabrot Monte-Carlo Mode</label>
+          <select id="select-nebula-mode">
+            <option value="0">Off</option>
+            <option value="1">Standalone Nebulabrot</option>
+            <option value="2">Additive Cosmic Overlay</option>
+          </select>
+          <div class="control-row">
+            <div class="control-group">
+              <label>Exposure <span id="val-nebula-gain">1.8</span></label>
+              <input id="range-nebula-gain" type="range" min="0.3" max="6.0" step="0.1" value="1.8" />
+            </div>
+            <div class="control-group">
+              <span id="nebula-samples" class="hint">0 samples</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: EXPLORE (ATLAS, AUTODIVE, SOUNDSCAPE) -->
+      <section class="tab-pane" data-pane="explore">
+        <div class="control-group">
+          <label>Feature 7: Beauty-Seeker Autopilot</label>
+          <div class="control-row">
+            <div class="control-group">
+              <label>Dive Speed <span id="val-dive-speed">0.70</span></label>
+              <input id="range-dive-speed" type="range" min="0.1" max="2.5" step="0.05" value="0.7" />
+            </div>
+            <button id="btn-autodive-panel" class="mini-btn accent">Toggle Dive</button>
+          </div>
+        </div>
+
+        <hr class="sep" />
+
+        <div class="control-group">
+          <label>Feature 4: Soundscape Scale</label>
+          <div class="alchemy-row">
+            <select id="select-scale">
+              <option value="pentatonic">Pentatonic</option>
+              <option value="lydian">Lydian</option>
+              <option value="hirajoshi">Hirajoshi</option>
+              <option value="dorian">Dorian</option>
+            </select>
+            <input id="range-volume" type="range" min="0" max="1" step="0.02" value="0.4" />
+          </div>
+        </div>
+
+        <hr class="sep" />
+
+        <div class="control-group">
+          <label>Feature 10: Wonders Atlas (Includes 10^25× &amp; 10^42× Deep Landmarks)</label>
+          <div id="wonders-list" class="wonders-list"></div>
+        </div>
+      </section>
+
+      <!-- TAB 5: STUDIO (BOOKMARKS, KEYFRAMES, EXPORT) -->
+      <section class="tab-pane" data-pane="studio">
+        <div class="control-group">
+          <label>Coordinate Inspector (Arbitrary-Precision Decimal)</label>
+          <textarea id="input-coord-cx" rows="2" spellcheck="false"></textarea>
+          <textarea id="input-coord-cy" rows="2" spellcheck="false"></textarea>
+          <div class="expr-row">
+            <input id="input-coord-zoom" type="number" step="0.5" placeholder="log2(Zoom)" />
+            <button id="btn-jump-coords" class="mini-btn accent">Jump</button>
+          </div>
+        </div>
+
+        <hr class="sep" />
+
+        <div class="control-group">
+          <div class="label-row">
+            <label>Bookmarks &amp; Share Link</label>
+            <div class="btn-pair">
+              <button id="btn-save-bookmark" class="mini-btn accent">+ Save</button>
+              <button id="btn-copy-share" class="mini-btn">Copy URL</button>
+            </div>
+          </div>
+          <div id="bookmarks-list" class="bookmarks-list"></div>
+        </div>
+
+        <hr class="sep" />
+
+        <div class="control-group">
+          <div class="label-row">
+            <label>Keyframe Flythrough Studio</label>
+            <div class="btn-pair">
+              <button id="btn-add-keyframe" class="mini-btn accent">+ Keyframe</button>
+              <button id="btn-play-flythrough" class="mini-btn">Play</button>
+              <button id="btn-clear-keyframes" class="mini-btn">Clear</button>
+            </div>
+          </div>
+          <div id="keyframes-list" class="hint">0 keyframes added.</div>
+        </div>
+      </section>
+    </div>
+  </aside>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
