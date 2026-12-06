@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Fractal Observatory ∞ — Infinite Zoom Explorer</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="js/bigfloat.js" defer></script>
+  <script src="js/palettes.js" defer></script>
+  <script src="js/formulas.js" defer></script>
+  <script src="js/shader.js" defer></script>
+  <script src="js/audio.js" defer></script>
+  <script src="js/features.js" defer></script>
+  <script src="js/app.js" defer></script>
+</head>
+<body>
+  <main id="stage" aria-label="Fractal Observatory Viewport">
+    <canvas id="fractal-canvas"></canvas>
+    <canvas id="nebula-canvas"></canvas>
+    <canvas id="orbit-canvas"></canvas>
+  </main>
+
+  <!-- Top-left floating telemetry HUD -->
+  <header id="hud-top" class="glass-panel" role="status" aria-live="polite">
+    <div class="hud-row hud-primary">
+      <span id="hud-formula" class="badge badge-cyan">Mandelbrot</span>
+      <span id="hud-zoom" class="mono metric-zoom">1.00e+0×</span>
+      <span id="hud-engine" class="badge badge-gold">GPU Direct</span>
+    </div>
+    <div class="hud-row hud-meta mono">
+      <span title="Arbitrary precision bit depth">Prec <strong id="hud-prec">80-bit</strong></span>
+      <span class="sep">•</span>
+      <span title="Maximum iterations">Iter <strong id="hud-iter">256</strong></span>
+      <span class="sep">•</span>
+      <span title="Frames per second">FPS <strong id="hud-fps">60</strong></span>
+    </div>
+    <div id="hud-coords" class="hud-coords mono">-0.50000000 + 0.00000000i</div>
+  </header>
+
+  <!-- Floating draggable Julia Wormhole Portal -->
+  <section id="julia-portal" class="glass-panel hidden" aria-label="Julia Wormhole Portal">
+    <div id="julia-portal-header" class="portal-header">
+      <div class="portal-title-wrap">
+        <span class="portal-dot"></span>
+        <span class="portal-title">Julia Wormhole</span>
+      </div>
+      <button id="btn-julia-close" class="icon-btn" type="button" title="Close Julia Portal (J)" aria-label="Close Julia Portal">✕</button>
+    </div>
+    <div id="julia-coords" class="portal-coords mono">c = -0.70000 + 0.27015i</div>
+    <div class="portal-canvas-wrap">
+      <canvas id="julia-canvas" width="220" height="220"></canvas>
+    </div>
+    <div class="portal-actions">
+      <button id="btn-julia-dive" class="btn btn-accent full-width" type="button">Dive Into Portal</button>
+    </div>
+  </section>
+
+  <!-- Bottom-center Quick Dock -->
+  <nav id="quick-dock" class="glass-panel" aria-label="Quick Controls">
+    <button id="btn-autopilot" class="dock-btn" type="button" title="Autopilot Zoom (Space)">
+      <span class="dock-icon">∞</span>
+      <span class="dock-label">Autopilot</span>
+    </button>
+    <button id="btn-surprise" class="dock-btn" type="button" title="Jump to Random Deep Landmark">
+      <span class="dock-icon">✦</span>
+      <span class="dock-label">Surprise</span>
+    </button>
+    <button id="btn-julia-portal" class="dock-btn" type="button" title="Julia Wormhole Portal (J)">
+      <span class="dock-icon">◎</span>
+      <span class="dock-label">Julia</span>
+    </button>
+    <button id="btn-orbit" class="dock-btn" type="button" title="Orbit Constellation Overlay (O)">
+      <span class="dock-icon">☍</span>
+      <span class="dock-label">Orbit</span>
+    </button>
+    <button id="btn-audio" class="dock-btn dock-btn-audio" type="button" title="Orbit Sonification (M)">
+      <span class="dock-icon">♫</span>
+      <span class="dock-label">Sonify</span>
+      <canvas id="audio-scope" width="54" height="22" aria-hidden="true"></canvas>
+    </button>
+    <button id="btn-nebula" class="dock-btn" type="button" title="Nebulabrot Ghost Layer (N)">
+      <span class="dock-icon">✧</span>
+      <span class="dock-label">Nebula</span>
+    </button>
+    <span class="dock-divider" aria-hidden="true"></span>
+    <button id="btn-screenshot" class="dock-btn" type="button" title="Capture PNG Snapshot (S)">
+      <span class="dock-icon">⎙</span>
+      <span class="dock-label">Snap</span>
+    </button>
+    <button id="btn-record" class="dock-btn" type="button" title="Record WebM Video">
+      <span class="dock-icon">●</span>
+      <span class="dock-label">Rec</span>
+    </button>
+    <button id="btn-reset" class="dock-btn" type="button" title="Reset View (R)">
+      <span class="dock-icon">↺</span>
+      <span class="dock-label">Reset</span>
+    </button>
+    <button id="btn-hide-hud" class="dock-btn" type="button" title="Hide HUD (H)">
+      <span class="dock-icon">◡</span>
+      <span class="dock-label">Hide</span>
+    </button>
+    <button id="btn-drawer-toggle" class="dock-btn active" type="button" title="Toggle Inspector Drawer">
+      <span class="dock-icon">☰</span>
+      <span class="dock-label">Lab</span>
+    </button>
+  </nav>
+
+  <!-- Minimal Restore HUD button -->
+  <button id="btn-show-hud" class="glass-panel hidden" type="button" title="Show HUD (H)">Show HUD</button>
+
+  <!-- Right Collapsible Inspector Drawer -->
+  <aside id="inspector-drawer" class="glass-panel" aria-label="Observatory Inspector">
+    <div class="drawer-tabs" role="tablist">
+      <button class="tab-btn active" type="button" data-tab="formula" role="tab" aria-selected="true">Formula</button>
+      <button class="tab-btn" type="button" data-tab="colors" role="tab" aria-selected="false">Colors</button>
+      <button class="tab-btn" type="button" data-tab="novel" role="tab" aria-selected="false">Novel Lab</button>
+      <button class="tab-btn" type="button" data-tab="cinema" role="tab" aria-selected="false">Cinema</button>
+    </div>
+
+    <div class="drawer-body">
+      <!-- TAB: FORMULA -->
+      <section id="tab-formula" class="tab-panel active" role="tabpanel">
+        <div class="panel-section">
+          <h3 class="section-title">Formula Presets</h3>
+          <div id="preset-grid" class="preset-grid"></div>
+        </div>
+
+        <div class="panel-section">
+          <h3 class="section-title">Custom Complex Formula</h3>
+          <div class="input-row">
+            <input id="custom-expr" class="text-input mono" type="text" value="z^2 + c" spellcheck="false" autocomplete="off" aria-label="Custom formula expression" />
+            <button id="btn-compile-custom" class="btn btn-accent" type="button">Apply</button>
+          </div>
+          <div id="custom-status" class="status-msg" aria-live="polite"></div>
+          <div class="control-row">
+            <label for="param-p">Parameter <code>p</code></label>
+            <span id="val-param-p" class="mono val-readout">0.00</span>
+          </div>
+          <input id="param-p" type="range" min="-2" max="2" step="0.01" value="0" />
+        </div>
+
+        <div class="panel-section">
+          <h3 class="section-title">Iteration Budget</h3>
+          <div class="control-row">
+            <label for="max-iter">Max Iterations</label>
+            <span id="val-max-iter" class="mono val-readout">256</span>
+          </div>
+          <input id="max-iter" type="range" min="64" max="4000" step="8" value="256" />
+          <label class="check-row">
+            <input id="auto-iter" type="checkbox" checked />
+            <span>Auto-Scale Iterations with Zoom</span>
+          </label>
+        </div>
+
+        <div class="panel-section">
+          <h3 class="section-title">Quantum Formula Morphing</h3>
+          <div class="control-row">
+            <label for="morph-formula">Target Formula</label>
+          </div>
+          <select id="morph-formula" class="select-input"></select>
+          <div class="control-row">
+            <label for="morph-alpha">Morph Blend α</label>
+            <span id="val-morph-alpha" class="mono val-readout">0.00</span>
+          </div>
+          <input id="morph-alpha" type="range" min="0" max="1" step="0.01" value="0" />
+          <label class="check-row">
+            <input id="morph-animate" type="checkbox" />
+            <span>Animate Harmonic Morphing</span>
+          </label>
+        </div>
+
+        <div class="panel-section">
+          <h3 class="section-title">Julia Set &amp; Coordinate Sync</h3>
+          <label class="check-row">
+            <input id="julia-mode" type="checkbox" />
+            <span>Julia Set Mode (fix c, iterate z₀)</span>
+          </label>
+          <div class="coord-inputs">
+            <div class="coord-field">
+              <label for="julia-re-input">Re(c)</label>
+              <input id="julia-re-input" class="text-input mono" type="text" value="-0.7" />
+            </div>
+            <div class="coord-field">
+              <label for="julia-im-input">Im(c)</label>
+              <input id="julia-im-input" class="text-input mono" type="text" value="0.27015" />
+            </div>
+          </div>
+          <button id="btn-apply-julia" class="btn full-width" type="button">Sync Julia Coordinates</button>
+        </div>
+      </section>
+
+      <!-- TAB: COLORS -->
+      <section id="tab-colors" class="tab-panel" role="tabpanel">
+        <div class="panel-section">
+          <h3 class="section-title">Curated &amp; Procedural Palettes</h3>
+          <div id="palette-grid" class="palette-grid"></div>
+        </div>
+
+        <div class="panel-section">
+          <h3 class="section-title">Coloring Engine</h3>
+          <div class="control-row">
+            <label for="color-mode">Algorithm</label>
+          </div>
+          <select id="color-mode" class="select-input">
+            <option value="0">0 · Smooth Escape</option>
+            <option value="1">1 · Distance Estimation Glow</option>
+            <option value="2">2 · Interior Periodicity X-Ray</option>
+            <option value="3">3 · Lyapunov Chaos Field</option>
+            <option value="4">4 · Domain Coloring</option>
+          </select>
+
+          <div class="control-row">
+            <label for="stripe-amt">Stripe Average</label>
+            <span id="val-stripe-amt" class="mono val-readout">0.00</span>
+          </div>
+          <input id="stripe-amt" type="range" min="0" max="1" step="0.01" value="0" />
+
+          <div class="control-row">
+            <label for="palette-scale">Palette Density</label>
+          </div>
+          <input id="palette-scale" type="range" min="0.1" max="5" step="0.05" value="1" />
+
+          <div class="control-row">
+            <label for="cycle-speed">Palette Cycle Speed</label>
+          </div>
+          <input id="cycle-speed" type="range" min="0" max="1" step="0.01" value="0" />
+        </div>
+
+        <div id="custom-stops-panel" class="panel-section">
+          <h3 class="section-title">Custom 5-Stop Gradient</h3>
+          <div class="stops-row">
+            <input id="stop-0" class="color-stop" type="color" value="#070b1e" aria-label="Color stop 1" />
+            <input id="stop-1" class="color-stop" type="color" value="#1d4ed8" aria-label="Color stop 2" />
+            <input id="stop-2" class="color-stop" type="color" value="#38bdf8" aria-label="Color stop 3" />
+            <input id="stop-3" class="color-stop" type="color" value="#fde047" aria-label="Color stop 4" />
+            <input id="stop-4" class="color-stop" type="color" value="#f43f5e" aria-label="Color stop 5" />
+          </div>
+        </div>
+
+        <div id="cosine-panel" class="panel-section">
+          <h3 class="section-title">Cosine Palette Lab</h3>
+          <div class="control-row"><label for="cos-r-d">Red Phase</label></div>
+          <input id="cos-r-d" type="range" min="0" max="1" step="0.01" value="0" />
+          <div class="control-row"><label for="cos-g-d">Green Phase</label></div>
+          <input id="cos-g-d" type="range" min="0" max="1" step="0.01" value="0.33" />
+          <div class="control-row"><label for="cos-b-d">Blue Phase</label></div>
+          <input id="cos-b-d" type="range" min="0" max="1" step="0.01" value="0.67" />
+          <div class="control-row"><label for="cos-freq">Harmonic Frequency</label></div>
+          <input id="cos-freq" type="range" min="0.2" max="4" step="0.05" value="1" />
+        </div>
+      </section>
+
+      <!-- TAB: NOVEL LAB -->
+      <section id="tab-novel" class="tab-panel" role="tabpanel">
+        <div class="panel-section">
+          <h3 class="section-title">3D Virtual Sun Relighting</h3>
+          <div class="sun-layout">
+            <canvas id="sun-pad" width="140" height="140" title="Drag to aim virtual sun azimuth &amp; elevation"></canvas>
+            <div class="sun-sliders">
+              <label for="light-strength">Strength</label>
+              <input id="light-strength" type="range" min="0" max="1" step="0.01" value="0" />
+              <label for="light-relief">Relief Height</label>
+              <input id="light-relief" type="range" min="0.2" max="3" step="0.05" value="1" />
+              <label for="light-gloss">Specular Gloss</label>
+              <input id="light-gloss" type="range" min="0" max="1" step="0.01" value="0.5" />
+            </div>
+          </div>
+          <label class="check-row">
+            <input id="light-auto" type="checkbox" />
+            <span>Auto-Orbit Virtual Sun</span>
+          </label>
+        </div>
+
+        <div class="panel-section">
+          <h3 class="section-title">Geometric Orbit Traps</h3>
+          <select id="trap-type" class="select-input">
+            <option value="0">0 · Off</option>
+            <option value="1">1 · Origin Ring</option>
+            <option value="2">2 · Pickover Cross</option>
+            <option value="3">3 · Golden Spiral</option>
+            <option value="4">4 · Rose Curve (3-Petal)</option>
+            <option value="5">5 · Cardioid</option>
+          </select>
+          <div class="control-row"><label for="trap-scale">Trap Scale</label></div>
+          <input id="trap-scale" type="range" min="0.2" max="4" step="0.05" value="1" />
+          <div class="control-row"><label for="trap-rotate">Trap Rotation</label></div>
+          <input id="trap-rotate" type="range" min="0" max="6.283" step="0.02" value="0" />
+          <div class="control-row"><label for="trap-blend">Trap Blend</label></div>
+          <input id="trap-blend" type="range" min="0" max="1" step="0.01" value="0.55" />
+        </div>
+
+        <div class="panel-section">
+          <h3 class="section-title">Conformal Warp Lens</h3>
+          <select id="warp-mode" class="select-input">
+            <option value="0">0 · Planar (Standard)</option>
+            <option value="1">1 · Log-Polar Infinite Strip</option>
+            <option value="2">2 · Möbius Inversion (k/z)</option>
+            <option value="3">3 · N-Fold Kaleidoscope</option>
+            <option value="4">4 · Droste Spiral</option>
+          </select>
+          <div class="control-row"><label for="warp-param">Warp Param / Folds</label></div>
+          <input id="warp-param" type="range" min="1" max="12" step="0.5" value="3" />
+        </div>
+
+        <div class="panel-section">
+          <h3 class="section-title">Nebulabrot Ghost Layer</h3>
+          <div class="control-row"><label for="nebula-opacity">Ghost Opacity</label></div>
+          <input id="nebula-opacity" type="range" min="0" max="1" step="0.02" value="0.75" />
+          <div class="control-row"><label for="nebula-blend">Blend Mode</label></div>
+          <select id="nebula-blend" class="select-input">
+            <option value="screen">Screen</option>
+            <option value="lighter">Additive (Lighter)</option>
+            <option value="normal">Normal</option>
+          </select>
+          <div class="nebula-footer">
+            <button id="btn-nebula-reset" class="btn" type="button">Clear Nebula</button>
+            <span class="mono nebula-count">Samples: <strong id="nebula-samples">0</strong></span>
+          </div>
+        </div>
+
+        <div class="panel-section">
+          <h3 class="section-title">Orbit Sonification</h3>
+          <div class="control-row"><label for="audio-scale">Musical Scale</label></div>
+          <select id="audio-scale" class="select-input"></select>
+          <div class="control-row"><label for="audio-volume">Master Volume</label></div>
+          <input id="audio-volume" type="range" min="0" max="1" step="0.01" value="0.6" />
+          <div class="control-row"><label for="audio-tempo">Tempo (BPM)</label></div>
+          <input id="audio-tempo" type="range" min="40" max="220" step="2" value="110" />
+        </div>
+      </section>
+
+      <!-- TAB: CINEMA -->
+      <section id="tab-cinema" class="tab-panel" role="tabpanel">
+        <div class="panel-section">
+          <h3 class="section-title">Deep-Zoom Landmarks</h3>
+          <div id="landmarks-list" class="landmarks-list"></div>
+        </div>
+
+        <div class="panel-section">
+          <h3 class="section-title">Keyframe Tour Sequencer</h3>
+          <div class="btn-group">
+            <button id="btn-kf-add" class="btn btn-accent" type="button">+ Add Keyframe</button>
+            <button id="btn-kf-play" class="btn" type="button">Play Tour</button>
+            <button id="btn-kf-clear" class="btn" type="button">Clear</button>
+          </div>
+          <div class="control-row">
+            <label for="tour-duration">Tour Duration (sec)</label>
+          </div>
+          <input id="tour-duration" type="range" min="2" max="60" step="1" value="12" />
+          <div id="kf-list" class="kf-list"></div>
+        </div>
+
+        <div class="panel-section">
+          <h3 class="section-title">Export, Share &amp; Diagnostics</h3>
+          <div class="btn-group">
+            <button id="btn-copy-url" class="btn" type="button">Copy Share URL</button>
+            <button id="btn-export-4k" class="btn btn-accent" type="button">Export 4K PNG</button>
+          </div>
+          <div class="test-wrap">
+            <button id="btn-self-test" class="btn full-width" type="button">Run Self-Test</button>
+            <pre id="self-test-output" class="self-test-output mono"></pre>
+          </div>
+        </div>
+      </section>
+    </div>
+  </aside>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+</body>
+</html>

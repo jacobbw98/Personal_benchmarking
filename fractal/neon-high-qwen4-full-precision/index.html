@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Infinite Zoom Fractal Observatory</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app">
+    <canvas id="glCanvas"></canvas>
+    <canvas id="overlayCanvas"></canvas>
+
+    <!-- Top Telemetry Bar -->
+    <header id="topBar" class="glass">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <div>
+          <div class="brand-title">FRACTAL OBSERVATORY</div>
+          <div class="brand-sub" id="coordReadout">-0.500000 + 0.000000i</div>
+        </div>
+      </div>
+
+      <div class="telemetry">
+        <div class="stat">
+          <span class="stat-label">MAGNIFICATION</span>
+          <span class="stat-val" id="zoomReadout">1.00 × 10^0</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">PRECISION</span>
+          <span class="tier-pill" id="tierReadout">FP32</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">ITER / FPS</span>
+          <span class="stat-val" id="perfReadout">240 · 60 fps</span>
+        </div>
+      </div>
+
+      <div class="quick-actions">
+        <button class="qbtn" id="btnAutopilot" title="Entropy Hunter Autopilot (Space)">Autopilot</button>
+        <button class="qbtn" id="btnAudio" title="Fractal Sonification (A)">Audio</button>
+        <button class="qbtn" id="btnOrbit" title="Orbit Cobweb & Periodicity (O)">Orbit</button>
+        <button class="qbtn" id="btnSplit" title="Dual-Reality A/B Split Curtain (B)">A|B Split</button>
+        <button class="qbtn active" id="btnJulia" title="Dual Julia Portal (J)">Julia</button>
+        <button class="qbtn" id="btnSnap" title="Export High-Res PNG (P)">4K PNG</button>
+        <button class="qbtn" id="btnReset" title="Reset View (R)">Reset</button>
+        <button class="qbtn" id="btnHud" title="Toggle HUD (H)">Hide HUD</button>
+        <button class="qbtn" id="btnDrawerToggle" title="Toggle Controls">Controls</button>
+      </div>
+    </header>
+
+    <!-- Floating Dual Julia Portal -->
+    <aside id="juliaPortal" class="glass">
+      <div class="portal-head" id="juliaDragHandle">
+        <span>DUAL JULIA PORTAL</span>
+        <div class="portal-btns">
+          <button id="btnJuliaLock" class="mini-btn" title="Lock/Unlock hovered c">Live</button>
+          <button id="btnJuliaStep" class="mini-btn accent" title="Swap into full-screen Julia mode">Step In</button>
+          <button id="btnJuliaClose" class="mini-btn" title="Hide Portal">×</button>
+        </div>
+      </div>
+      <canvas id="juliaCanvas" width="240" height="240"></canvas>
+      <div class="portal-foot" id="juliaCoordLabel">c = -0.5000 + 0.0000i</div>
+    </aside>
+
+    <!-- Orbit Periodicity & Lyapunov Live Badge -->
+    <div id="orbitBadge" class="glass hidden">
+      <span id="orbitBadgeText">Period: — · λ: —</span>
+      <button id="btnClearPinned" class="mini-btn" title="Clear pinned orbits">Clear Pins</button>
+    </div>
+
+    <!-- Collapsible Right Control Drawer -->
+    <aside id="drawer" class="glass">
+      <nav class="tabs">
+        <button class="tab active" data-tab="formula">Formula</button>
+        <button class="tab" data-tab="color">Color & 3D</button>
+        <button class="tab" data-tab="fx">Novel FX</button>
+        <button class="tab" data-tab="atlas">Atlas & Journey</button>
+      </nav>
+
+      <div class="tab-panels">
+        <!-- TAB 1: FORMULA -->
+        <section class="panel active" data-panel="formula">
+          <div class="group">
+            <label class="lbl">Fractal Formula</label>
+            <div class="formula-grid" id="formulaGrid"></div>
+          </div>
+
+          <div class="group" id="powerGroup">
+            <div class="row-between">
+              <label class="lbl">Multibrot Exponent (d)</label>
+              <span class="val" id="powerVal">2.00</span>
+            </div>
+            <input type="range" id="powerSlider" min="2" max="6" step="0.05" value="2" />
+            <div class="hint">Integer powers (2–6) run full arbitrary-precision perturbation.</div>
+          </div>
+
+          <div class="group">
+            <div class="row-between">
+              <label class="lbl">Formula Homotopy Morph</label>
+              <label class="switch-inline"><input type="checkbox" id="morphAnimCheck" /> Animate</label>
+            </div>
+            <div class="row-gap">
+              <select id="morphTargetSelect"></select>
+              <span class="val" id="morphVal">0%</span>
+            </div>
+            <input type="range" id="morphSlider" min="0" max="1" step="0.01" value="0" />
+          </div>
+
+          <div class="group">
+            <label class="lbl">Live Custom Formula (GLSL Compiler)</label>
+            <div class="row-gap">
+              <input type="text" id="customExprInput" value="z^3 - z + c" spellcheck="false" />
+              <button id="btnCompileCustom" class="btn-primary">Apply</button>
+            </div>
+            <div id="compileStatus" class="status-ok">Ready: z^3 - z + c</div>
+            <div class="chip-row" id="customPresets"></div>
+          </div>
+
+          <div class="group">
+            <div class="row-between">
+              <label class="lbl">Max Iterations</label>
+              <div class="row-gap">
+                <label class="switch-inline"><input type="checkbox" id="autoIterCheck" checked /> Auto</label>
+                <span class="val" id="iterVal">240</span>
+              </div>
+            </div>
+            <input type="range" id="iterSlider" min="64" max="3600" step="16" value="240" />
+          </div>
+
+          <div class="group">
+            <label class="lbl">Precision Engine</label>
+            <select id="precisionSelect">
+              <option value="auto">Auto-Tier (FP32 → DF64 → 256+bit Perturb)</option>
+              <option value="fp32">Force FP32 (Fastest)</option>
+              <option value="df64">Force DF64 Double-Float (48-bit)</option>
+              <option value="perturb">Force Floatexp Perturbation (Infinite)</option>
+            </select>
+            <div class="hint">Perturbation activates automatically past 65,536× / 10^13× depth.</div>
+          </div>
+        </section>
+
+        <!-- TAB 2: COLOR & 3D -->
+        <section class="panel" data-panel="color">
+          <div class="group">
+            <label class="lbl">Curated Palettes</label>
+            <div class="swatch-grid" id="paletteGrid"></div>
+          </div>
+
+          <div class="group">
+            <div class="row-between">
+              <label class="lbl">Live Cosine-Gradient Editor</label>
+              <button id="btnResetCustomPal" class="mini-btn">Sync Preset</button>
+            </div>
+            <div id="gradientPreview" class="grad-bar"></div>
+            <div class="rgb-editor">
+              <div class="rgb-row"><span>Bias R/G/B</span><input type="range" id="palAR" min="0" max="1" step="0.01" /><input type="range" id="palAG" min="0" max="1" step="0.01" /><input type="range" id="palAB" min="0" max="1" step="0.01" /></div>
+              <div class="rgb-row"><span>Amp R/G/B</span><input type="range" id="palBR" min="0" max="1" step="0.01" /><input type="range" id="palBG" min="0" max="1" step="0.01" /><input type="range" id="palBB" min="0" max="1" step="0.01" /></div>
+              <div class="rgb-row"><span>Phase R/G/B</span><input type="range" id="palDR" min="0" max="1" step="0.01" /><input type="range" id="palDG" min="0" max="1" step="0.01" /><input type="range" id="palDB" min="0" max="1" step="0.01" /></div>
+            </div>
+          </div>
+
+          <div class="group">
+            <div class="row-between"><label class="lbl">Color Frequency</label><span class="val" id="palScaleVal">1.00</span></div>
+            <input type="range" id="palScaleSlider" min="0.2" max="4" step="0.05" value="1" />
+            <div class="row-between"><label class="lbl">Cycle Speed</label><span class="val" id="cycleVal">0.00</span></div>
+            <input type="range" id="cycleSlider" min="0" max="1.5" step="0.02" value="0" />
+          </div>
+
+          <div class="group">
+            <label class="lbl">Shading Metric & Interior</label>
+            <div class="row-gap">
+              <select id="shadingSelect"></select>
+              <select id="interiorSelect">
+                <option value="0">Obsidian Interior</option>
+                <option value="1">Orbit-Trap Glow</option>
+                <option value="2">Lyapunov Interior</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="group">
+            <div class="row-between">
+              <label class="lbl">3D Surface Relief & Light Orb</label>
+              <label class="switch-inline"><input type="checkbox" id="lightOrbCheck" checked /> Show Orb</label>
+            </div>
+            <div class="row-between"><span class="sub-lbl">Relief Depth</span><span class="val" id="reliefVal">0.65</span></div>
+            <input type="range" id="reliefSlider" min="0" max="2" step="0.05" value="0.65" />
+            <div class="row-between"><span class="sub-lbl">Specular Gloss</span><span class="val" id="specVal">0.45</span></div>
+            <input type="range" id="specSlider" min="0" max="1.5" step="0.05" value="0.45" />
+            <div class="row-between"><span class="sub-lbl">Light Azimuth / Elev</span><span class="val" id="lightVal">46° / 40°</span></div>
+            <div class="row-gap">
+              <input type="range" id="azSlider" min="0" max="6.283" step="0.05" value="0.8" />
+              <input type="range" id="elSlider" min="0.15" max="1.5" step="0.03" value="0.7" />
+            </div>
+          </div>
+
+          <div class="group">
+            <div class="row-between">
+              <label class="lbl">Dual-Reality A/B Split Side B</label>
+              <label class="switch-inline"><input type="checkbox" id="splitCheck" /> Enable</label>
+            </div>
+            <div class="row-gap">
+              <select id="splitShadingSelect"></select>
+              <select id="splitPaletteSelect"></select>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 3: NOVEL FX -->
+        <section class="panel" data-panel="fx">
+          <div class="group">
+            <div class="row-between">
+              <label class="lbl">Orbit Cobweb & Periodicity</label>
+              <label class="switch-inline"><input type="checkbox" id="orbitCheck" /> Active</label>
+            </div>
+            <div class="hint">Hover to trace z₀ → z₁ → … trajectory, detect period-p cycles, and Shift+Click to pin orbits.</div>
+          </div>
+
+          <div class="group">
+            <div class="row-between">
+              <label class="lbl">Fractal Sonification (Web Audio)</label>
+              <label class="switch-inline"><input type="checkbox" id="audioCheck" /> Active</label>
+            </div>
+            <div class="row-gap">
+              <select id="scaleSelect">
+                <option value="pentatonic">Pentatonic</option>
+                <option value="lydian">Lydian</option>
+                <option value="harmonic">Harmonic Minor</option>
+                <option value="minor">Natural Minor</option>
+              </select>
+              <input type="range" id="volSlider" min="0" max="0.8" step="0.02" value="0.25" />
+            </div>
+          </div>
+
+          <div class="group">
+            <label class="lbl">Non-Euclidean Viewport Warp</label>
+            <select id="warpSelect"></select>
+            <div class="row-between"><span class="sub-lbl">Kaleidoscope / Twist</span><span class="val" id="warpParamVal">6</span></div>
+            <input type="range" id="warpParamSlider" min="2" max="12" step="1" value="6" />
+            <div class="hint">In Riemann Sphere mode, hold Alt+Drag (or drag right-mouse) to spin the 3D sphere.</div>
+          </div>
+
+          <div class="group">
+            <label class="lbl">Orbit Trap Sculptor & Sketchpad</label>
+            <select id="trapSelect"></select>
+            <div class="sketch-wrap">
+              <canvas id="sketchCanvas" width="240" height="130"></canvas>
+              <div class="row-between">
+                <span class="hint">Draw custom trap polyline (streams to GPU)</span>
+                <button id="btnClearSketch" class="mini-btn">Clear</button>
+              </div>
+            </div>
+            <div class="row-between"><span class="sub-lbl">Stripe Frequency</span><span class="val" id="stripeVal">6.0</span></div>
+            <input type="range" id="stripeSlider" min="1" max="18" step="0.5" value="6" />
+          </div>
+
+          <div class="group">
+            <div class="row-between">
+              <label class="lbl">Entropy Hunter Autopilot</label>
+              <label class="switch-inline"><input type="checkbox" id="autopilotCheck" /> Zoom</label>
+            </div>
+            <div class="row-between"><span class="sub-lbl">Autopilot Speed</span><span class="val" id="autoSpeedVal">1.0×</span></div>
+            <input type="range" id="autoSpeedSlider" min="0.2" max="3.0" step="0.1" value="1.0" />
+          </div>
+        </section>
+
+        <!-- TAB 4: ATLAS & JOURNEY -->
+        <section class="panel" data-panel="atlas">
+          <div class="group">
+            <label class="lbl">Curated Deep-Zoom Atlas</label>
+            <div class="atlas-list" id="atlasList"></div>
+          </div>
+
+          <div class="group">
+            <div class="row-between">
+              <label class="lbl">Keyframe Choreography</label>
+              <span class="val" id="kfCountVal">0 stops</span>
+            </div>
+            <div class="btn-row">
+              <button id="btnAddKf" class="btn-primary">+ Add Stop</button>
+              <button id="btnPlayJourney" class="btn-secondary">Play</button>
+              <button id="btnClearKf" class="btn-secondary">Clear</button>
+            </div>
+            <div id="kfList" class="kf-list"></div>
+          </div>
+
+          <div class="group">
+            <label class="lbl">Share, Export & 4K Snapshot</label>
+            <div class="btn-row">
+              <button id="btnCopyShare" class="btn-secondary">Copy Link</button>
+              <button id="btnExportJson" class="btn-secondary">Export JSON</button>
+              <button id="btnImportJson" class="btn-secondary">Import JSON</button>
+            </div>
+            <input type="file" id="jsonFileInput" accept="application/json" hidden />
+            <div class="btn-row" style="margin-top:6px;">
+              <button id="btnExport4K" class="btn-primary" style="flex:1;">Render 4K PNG (3840×2160)</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </aside>
+
+    <div id="toast" class="glass hidden"></div>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
