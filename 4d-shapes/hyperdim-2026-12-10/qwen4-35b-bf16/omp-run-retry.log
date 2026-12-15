@@ -1,0 +1,15 @@
+Done. **HYPERDIM** is built and verified in `qwen4-35b-bf16/`:
+
+**Files**
+- `src/shapes.h` — procedural generators: 5 traditional solids (cube, tetrahedron, octahedron, dodecahedron, icosahedron) + 10 higher-dimensional polytopes (tesseract, 16-cell, 5-cell, 24-cell, penteract, 10-cell, 6-cell, cube×square, tetra×segment, tesseract×segment). Edges derived from nearest-neighbour distance; regular simplices built isometrically via a Helmert basis.
+- `src/main.cpp` — truecolor ANSI terminal renderer: XW-rotation → slider offset along w → 4D perspective → 3D view → depth char-ramp (` .:-=+*#%@`) + hue-by-extra-dimension-coordinate. Bright `@` marks are the live cross-section where the object pierces the w=0 hyperplane (the faint grid = "our 3D space").
+- `Makefile` — `make && ./hyperdim`.
+
+**Slider & features** — `←/→` (or auto-sweep `o`) moves the object through the extra dimension; `↑/↓` rotate in the 4D XW plane. 10 novel features (listed in-app under `?`): W-slider with live cross-section, auto-sweep, truecolor extra-dim hue mapping, depth char-ramp shading, ghost trail, auto-orbit + 4D rotation dial, multi-plane echo (`m`, 3 slices at once), live HUD (fps/V/E/slider), snapshot export (`s` → PPM frame + OBJ of projected verts), pause/step + quick-select + roulette.
+
+**Verification run after last edit**
+- `make`: clean build, `-Wall -Wextra`, zero warnings.
+- Shape-generator test: all 15 shapes have correct V/E/dim (tesseract 16/32 dim4, 24-cell 24/96, penteract 32/80 dim5, 5-cell 5/10, …).
+- Headless runs (piped keys, PTY run): exit 0, wireframe + `@` slice markers render, snapshot wrote valid `P3` PPM + OBJ, EOF/`q` exits cleanly, fps clamp fixed. Test artifacts removed.
+
+Skipped: no GUI/OpenGL (terminal-only, chosen for portability and headless verifiability); 5th dimension shown as a gentle scale-tilt rather than full 5D perspective. Risk: very small terminals (<40×12) may clip the help overlay.

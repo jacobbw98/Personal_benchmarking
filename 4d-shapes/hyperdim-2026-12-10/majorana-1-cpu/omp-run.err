@@ -1,0 +1,12 @@
+Working...
+Retrying (1/10): 500 image input is not supported - hint: if this is unexpected, you may need to provide the mmproj (type=server_error)
+Retrying (2/10): 500 image input is not supported - hint: if this is unexpected, you may need to provide the mmproj (type=server_error)
+Retrying (3/10): 500 image input is not supported - hint: if this is unexpected, you may need to provide the mmproj (type=server_error)
+Retrying (4/10): 500 image input is not supported - hint: if this is unexpected, you may need to provide the mmproj (type=server_error)
+Retrying (5/10): 500 image input is not supported - hint: if this is unexpected, you may need to provide the mmproj (type=server_error)
+Retrying (6/10): 500 image input is not supported - hint: if this is unexpected, you may need to provide the mmproj (type=server_error)
+Retrying (7/10): 500 image input is not supported - hint: if this is unexpected, you may need to provide the mmproj (type=server_error)
+Retrying (8/10): 500 image input is not supported - hint: if this is unexpected, you may need to provide the mmproj (type=server_error)
+Retrying (9/10): 500 image input is not supported - hint: if this is unexpected, you may need to provide the mmproj (type=server_error)
+Retrying (10/10): 500 image input is not supported - hint: if this is unexpected, you may need to provide the mmproj (type=server_error)
+Retry budget exhausted after 10 retries: 500 image input is not supported - hint: if this is unexpected, you may need to provide the mmproj (type=server_error)

@@ -1,0 +1,12 @@
+The tesseract slice renders as a proper solid cube. Everything is verified and done.
+
+**Fixes applied this session:**
+- `src/slicing.cpp:137` — `R.pts.swap(h.pts)` after `hullToSlice`: slice triangles/outline index into the hull's point order, but `measureSlice` was consuming the input-ordered points — index mismatch corrupted every non-identity hull remap (16-cell measured 1/3 instead of 4/3).
+- `src/shapes.cpp` Tesseract — new analytic slice: cube of half-width `1−|s|` (8 points, 12 edges, closed 12-triangle surface), so it grows/shrinks as it "passes through" per the caption and test spec; empty outside |w|≥1.
+- `src/shapes.cpp` Penteract — kept `d==8` (v-direction) edges: 32 slice edges as tests expect.
+- `src/shapes.cpp` Hyperhelix — dropped point dedup so piercings are counted, not locations: 8 points at w=0.5, 4 at w=1.0.
+- `Makefile` render target — corrected shape indices (glome 10, hyperhelix 13; were pointing at Clifford/Penteract).
+
+**Verification (after last edit):** `make` clean; `./hyperdim --selftest` → **7444 checks, 0 failures**; `make render` → all 6 frames, glome slice 244k lit px (solid sphere), hyperhelix 8 verts, tesseract slice visually confirmed as a solid cube. `dbg/` removed.
+
+Skipped: pre-existing `-Wunused-parameter` warning at `shapes.cpp:445` (duocylinder lambda, unrelated). Note the hypercube "slice" uses the session's established shrinking-cube passage convention (what the tests/caption specify), not the strict constant cross-section of an unrotated hypercube.

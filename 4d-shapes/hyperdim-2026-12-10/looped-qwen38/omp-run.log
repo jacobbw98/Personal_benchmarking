@@ -1,0 +1,12 @@
+Done. `make && ./hyperdim` — single `main.cpp` (~490 lines), zero dependencies: the box has no SDL/GLFW/GL/Qt/ncurses headers, so it's a truecolor-ANSI terminal raymarcher with raw-mode keyboard + SGR mouse.
+
+**Core mechanic:** every frame the 4D SDF is intersected with the hyperplane `w = slider` and the 3D cross-section is marched/shaded — objects grow, morph, and vanish as they pass through 3-space.
+
+- **5 traditional:** sphere, cube, torus, cylinder, cone (ignore `w` — the "nothing happens" baseline)
+- **10 higher-D:** glome, tesseract, 5-cell, 16-cell, 24-cell, duocylinder, spherinder, torinder, ditorus, Clifford duotorus
+- **Slider:** arrows / mouse wheel / click-drag the `w [-->]` bar; Space = auto ping-pong sweep
+- **10 novel features** (also in the in-app `?` overlay): auto-sweep w/ speed, 4D hyper-rotation (Q/A, W/S tumble in x-w/y-w *before* slicing), split dual-slice view (B), live cross-section volume meter, ghost contour showing where the next-w slice grows/shrinks (G), mouse orbit+scrub, 4 color modes incl. x-ray shell (N), shape morph hold+blend (M, `[`/`]`), perspective/ortho toggle (O), one-key PPM export (F)
+
+**Verified after last edit:** `make` clean (-Wall silent), `./hyperdim --selftest` → ok (tesseract volume 2.9 at w=0 vs ~0 at w=2.5, glome shrinks along w, 3D torus w-invariant, PPM header + 187k non-null bytes), PTY drive: frames render, split/help/shape keys work, ESC exits 0.
+
+Skipped: per-shape render checks for all 15 (selftest covers 3 + shared marcher path); note duotorus slices are empty near w=0 by construction — sweep to |w|≈0.7 to see it. `make test` re-runs the checks.

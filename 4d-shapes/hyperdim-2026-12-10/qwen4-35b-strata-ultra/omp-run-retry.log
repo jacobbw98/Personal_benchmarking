@@ -1,0 +1,19 @@
+**Done.** `hyperdim` — zero-dependency C++17 terminal demo, built and verified.
+
+**Files** (`src/` + root): `nd.h` (5-D vectors, Givens rotations), `shape.{h,cpp}` (15-shape catalog), `slice.{h,cpp}` (edge/hyperplane intersection + monotone-chain hull), `render.{h,cpp}` (truecolor ANSI framebuffer, aspect-correct Bresenham, scanline fill), `main.cpp` (raw-mode loop, HUD, input), `Makefile`, `README.md`.
+
+**Requirements:**
+- **5 traditional 3-D**: cube, sphere, tetrahedron, octahedron, torus.
+- **10 higher-D**: tesseract, glome, 5-cell, 16-cell, 24-cell, 4-torus, penteract, 5-simplex, 5-demicube, 5-orthoplex (4-D/5-D, edges derived at min pairwise distance; curved shapes as parametric meshes).
+- **Slider**: ←/→ sweeps the extra dimension (W, or V in 5-D via `a`) — positions the cutting hyperplane in slice/both views, flies the object through it with perspective in projection view.
+- **10 novel features**: live hull-filled cross-section; dual ghost-wireframe+slice view; W/V axis switcher; auto N-D spin with adjustable speed; depth-cued 24-bit color ramp; live telemetry HUD; shoelace area/perimeter metrology; cinematic autopilot; `.ans` frame + N-D slice-geometry export; help overlay + shape metadata cards.
+
+**Verification run after last edit** (clean `make clean && make`):
+- **0 warnings** with `-Wall -Wextra`, binary links.
+- `--selftest`: 15 shapes, all vertex/edge counts match known polytope values; tesseract @ w=0 → 8 slice pts, square section, area=4.00 (exact for the `[-1,1]` cube convention).
+- `--snap` headless frames for shapes 0/5/6/10/11/14; glome frame visually inspected — filled disc, HUD, slider bar all correct.
+- Interactive loop driven via piped stdin: 27.9 KB of ANSI frames on stdout; `x` export produced a truecolor `.ans` frame and a 41.5 KB slice dump (`shape=Glome dim=4 axis=3 t=+0.0000`, 890 points on the unit equator, e.g. `(1,0,0,0,0)`); clean exit on `q`.
+
+Four real bugs found and fixed during verification: missing `""` in a HUD ternary, an uncaptured lambda, a stdin drain-loop that blocked forever on pipes, and two compiler warnings.
+
+Skipped: a real-TTY (pty) session with manual keypresses — the piped-input test exercised the same loop, and only termios setup differs. Risk: duplicate points can appear in slice exports at mesh seams (harmless for hull/area, cosmetic in the dump).

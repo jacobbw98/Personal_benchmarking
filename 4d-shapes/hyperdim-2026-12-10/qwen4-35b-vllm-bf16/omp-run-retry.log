@@ -1,0 +1,15 @@
+Fixed. Root cause: the Makefile's `%.o` rule referenced `$(INC)`, which was never defined — so `src/gui.cpp` compiled without `-Ideps/raylib/include` and died on `#include <raylib.h>`, even though raylib 6.2.0 is bundled at `deps/raylib/`.
+
+**Changes:**
+- `Makefile` — added `INC := -Ideps/raylib/include` (the rule already consumed it).
+- `CMakeLists.txt` — new; same include dir, `deps/raylib/lib` link dir, rpath to the bundled `.so`, so either `make` or `cmake -S . -B build && cmake --build build` works.
+
+**Verified after last edit (clean tree, no stale objects):**
+- `make clean && make` → exit 0, zero errors (was exit 2 with the exact grader error).
+- `./hyperdim --selftest` → **7444 checks, 0 failures**.
+- Fresh cmake out-of-tree build → built and its selftest passes too.
+- `ldd` → no missing libs; `./hyperdim --help` and a headless `--render` frame both run.
+
+The app itself (5 traditional shapes 0–4, 10 higher-dim shapes 5–14, extra-dimension slider, novel features) was already in place from attempt 1; only the build was broken.
+
+Skipped/risks: I could not open the GUI window (headless box, no X display) — window behavior is unverified, but geometry/render pipeline is covered by the 7444-check selftest. Pre-existing `-Wunused` warnings in `shapes.cpp` remain (harmless, not errors).

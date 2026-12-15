@@ -1,0 +1,53 @@
+[11:44:45] === qwen4-35b-gsq-rco-iq3-xxs: starting model ===
+[11:44:46] start -> 200
+[11:44:56] qwen4-35b-gsq-rco-iq3-xxs served (11.6s). running omp...
+[12:01:07] qwen4-35b-gsq-rco-iq3-xxs omp done rc=0 in 970.6s
+[12:01:07] qwen4-35b-gsq-rco-iq3-xxs recorded: build_ok=True method=g++ sdl2
+[12:01:07] === qwen4-35b-gsq-rco-iq3-s: starting model ===
+[12:01:09] start -> 200
+[12:01:20] qwen4-35b-gsq-rco-iq3-s served (13.2s). running omp...
+[12:12:13] qwen4-35b-gsq-rco-iq3-s omp done rc=1 in 652.2s
+[12:12:13] qwen4-35b-gsq-rco-iq3-s recorded: build_ok=True method=cmake
+[12:12:13] === qwen4-35b-strata-ultra: starting model ===
+[12:12:14] start -> 200
+[12:13:05] qwen4-35b-strata-ultra served (51.7s). running omp...
+[12:43:05] qwen4-35b-strata-ultra omp done rc=1 in 1800.2s
+[12:43:05] qwen4-35b-strata-ultra recorded: build_ok=False method=None
+[12:43:05] === qwen4-35b-bf16: starting model ===
+[12:43:07] start -> 200
+[12:44:43] qwen4-35b-bf16 served (98.7s). running omp...
+[13:14:44] qwen4-35b-bf16 omp done rc=1 in 1800.4s
+[13:14:44] qwen4-35b-bf16 recorded: build_ok=False method=None
+[13:14:44] === qwen4-35b-vllm-bf16: starting model ===
+[13:14:46] start -> 200
+[13:59:55] qwen4-35b-vllm-bf16 FAILED to serve: timeout: serving but completion failed: 404 {"error":{"message":"The model `local-router/local-primary` does not exist. Valid aliases: qwen4-35b-a3b-bf16.","type":"NotFoundError","param":"model","code":404}}
+[13:59:55] === looped-qwen38: starting model ===
+[14:00:06] start -> 200
+[14:01:07] looped-qwen38 served (72.0s). running omp...
+[14:21:49] resuming: 4 models already recorded: ['qwen4-35b-bf16', 'qwen4-35b-gsq-rco-iq3-s', 'qwen4-35b-gsq-rco-iq3-xxs', 'qwen4-35b-strata-ultra']
+[14:21:49] === qwen4-35b-gsq-rco-iq3-xxs: skipped (already recorded) ===
+[14:21:49] === qwen4-35b-gsq-rco-iq3-s: skipped (already recorded) ===
+[14:21:49] === qwen4-35b-strata-ultra: skipped (already recorded) ===
+[14:21:49] === qwen4-35b-bf16: skipped (already recorded) ===
+[14:21:49] === qwen4-35b-vllm-bf16: starting model ===
+[14:21:54] start -> 200
+[15:07:03] qwen4-35b-vllm-bf16 FAILED to serve: timeout: serving but completion failed: 404 {"error":{"message":"The model `local-router/local-primary` does not exist. Valid aliases: qwen4-35b-a3b-bf16.","type":"NotFoundError","param":"model","code":404}}
+[15:07:03] === looped-qwen38: starting model ===
+[15:07:08] start -> 200
+[15:08:09] looped-qwen38 served (66.9s). running omp...
+[15:33:50] looped-qwen38 omp done rc=0 in 1540.9s
+[15:33:51] looped-qwen38 recorded: build_ok=True method=g++ sdl2
+[15:33:51] === majorana-1-gpu: starting model ===
+[15:33:55] start -> 200
+[16:18:58] majorana-1-gpu FAILED to serve: timeout: serving but completion failed: 404 {"error":{"message":"The model `local-router/local-primary` does not exist. Valid aliases: majorana-1.","type":"NotFoundError","param":"model","code":404}}
+[16:18:58] === qwen4-35b-gsq-rco-iq3-s-cpu: starting model ===
+[16:19:02] start -> 200
+[16:19:23] qwen4-35b-gsq-rco-iq3-s-cpu served (25.3s). running omp...
+[18:21:40] qwen4-35b-gsq-rco-iq3-s-cpu omp done rc=1 in 7336.2s
+[18:21:40] qwen4-35b-gsq-rco-iq3-s-cpu recorded: build_ok=False method=None
+[18:21:40] === majorana-1-cpu: starting model ===
+[18:21:41] start -> 200
+[19:07:34] majorana-1-cpu FAILED to serve: timeout: serving but completion failed: -1 timed out
+[19:07:34] restoring qwen4-35b-gsq-rco-iq3-xxs
+[19:08:05] restore ok
+[19:08:05] DONE. report at /home/jovn1234567890/benchmarks/hyperdim-2026-12-10/report.md

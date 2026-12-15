@@ -1,0 +1,29 @@
+[23:26:01] retrying 5 failed models: ['qwen4-35b-strata-ultra', 'qwen4-35b-bf16', 'qwen4-35b-gsq-rco-iq3-s-cpu', 'qwen4-35b-vllm-bf16', 'majorana-1-cpu']
+[23:26:01] === qwen4-35b-strata-ultra: retry starting model ===
+[23:26:02] start -> 200
+[23:26:53] qwen4-35b-strata-ultra served (51.6s, omp model=local-router/local-primary). running omp retry...
+[01:03:26] qwen4-35b-strata-ultra omp retry done rc=0 in 5793.5s
+[01:03:28] qwen4-35b-strata-ultra retry recorded: build_ok=True method=g++ sdl2 attempts=2
+[01:03:28] === qwen4-35b-bf16: retry starting model ===
+[01:03:30] start -> 200
+[01:05:12] qwen4-35b-bf16 served (103.9s, omp model=local-router/local-primary). running omp retry...
+[03:21:51] qwen4-35b-bf16 omp retry done rc=0 in 8199.7s
+[03:21:52] qwen4-35b-bf16 retry recorded: build_ok=True method=g++ sdl2 attempts=2
+[03:21:52] === qwen4-35b-gsq-rco-iq3-s-cpu: retry starting model ===
+[03:21:54] start -> 200
+[03:22:25] qwen4-35b-gsq-rco-iq3-s-cpu served (32.9s, omp model=local-router/local-primary). running omp retry...
+[05:14:09] qwen4-35b-gsq-rco-iq3-s-cpu omp retry done rc=1 in 6703.6s
+[05:14:09] qwen4-35b-gsq-rco-iq3-s-cpu retry recorded: build_ok=False method=None attempts=2
+[05:14:09] === qwen4-35b-vllm-bf16: retry starting model ===
+[05:14:10] start -> 200
+[05:17:12] qwen4-35b-vllm-bf16 served (183.5s, omp model=local-router/local-primary). running omp retry...
+[05:40:08] qwen4-35b-vllm-bf16 omp retry done rc=0 in 1375.9s
+[05:40:09] qwen4-35b-vllm-bf16 retry recorded: build_ok=True method=cmake attempts=2
+[05:40:09] === majorana-1-cpu: retry starting model ===
+[05:40:15] start -> 200
+[05:40:36] majorana-1-cpu served (27.3s, omp model=local-router/local-primary). running omp retry...
+[20:11:29] majorana-1-cpu omp retry done rc=1 in 52253.1s
+[20:11:30] majorana-1-cpu retry recorded: build_ok=True method=g++ sdl2 attempts=2
+[20:11:30] restoring qwen4-35b-gsq-rco-iq3-xxs
+[20:12:02] restore ok
+[20:12:02] DONE. report at /home/jovn1234567890/benchmarks/hyperdim-2026-12-10/report.md

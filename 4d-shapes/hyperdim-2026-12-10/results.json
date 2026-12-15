@@ -1,0 +1,227 @@
+[
+  {
+    "model": "qwen4-35b-gsq-rco-iq3-xxs",
+    "serve_ok": true,
+    "load_s": 11.6,
+    "omp_rc": 0,
+    "omp_run_s": 970.6,
+    "out_chars": 2410,
+    "cpp_loc": 338,
+    "files": [
+      "hyperdim.cpp"
+    ],
+    "build": {
+      "sources": [
+        "hyperdim.cpp"
+      ],
+      "build_ok": true,
+      "method": "g++ sdl2",
+      "note": ""
+    },
+    "attempts": 1
+  },
+  {
+    "model": "qwen4-35b-gsq-rco-iq3-s",
+    "serve_ok": true,
+    "load_s": 13.2,
+    "omp_rc": 1,
+    "omp_run_s": 652.2,
+    "out_chars": 0,
+    "cpp_loc": 817,
+    "files": [
+      "CMakeLists.txt",
+      "src/main.cpp",
+      "src/shapes.h"
+    ],
+    "build": {
+      "sources": [
+        "src/main.cpp"
+      ],
+      "build_ok": true,
+      "method": "cmake",
+      "note": ""
+    },
+    "attempts": 1
+  },
+  {
+    "model": "qwen4-35b-strata-ultra",
+    "serve_ok": true,
+    "load_s": 51.6,
+    "omp_rc": 0,
+    "omp_run_s": 5793.5,
+    "out_chars": 2344,
+    "cpp_loc": 968,
+    "files": [
+      "README.md",
+      "src/nd.h",
+      "src/main.cpp",
+      "src/render.cpp",
+      "src/render.h",
+      "src/slice.cpp",
+      "src/slice.h",
+      "src/shape.cpp",
+      "src/shape.h"
+    ],
+    "build": {
+      "sources": [
+        "src/main.cpp",
+        "src/render.cpp",
+        "src/shape.cpp",
+        "src/slice.cpp"
+      ],
+      "build_ok": true,
+      "method": "g++ sdl2",
+      "note": ""
+    },
+    "attempts": 2
+  },
+  {
+    "model": "qwen4-35b-bf16",
+    "serve_ok": true,
+    "load_s": 103.9,
+    "omp_rc": 0,
+    "omp_run_s": 8199.7,
+    "out_chars": 1932,
+    "cpp_loc": 612,
+    "files": [
+      "src/main.cpp",
+      "src/shapes.h"
+    ],
+    "build": {
+      "sources": [
+        "src/main.cpp"
+      ],
+      "build_ok": true,
+      "method": "g++ sdl2",
+      "note": ""
+    },
+    "attempts": 2
+  },
+  {
+    "model": "looped-qwen38",
+    "serve_ok": true,
+    "load_s": 66.9,
+    "omp_rc": 0,
+    "omp_run_s": 1540.9,
+    "out_chars": 1632,
+    "cpp_loc": 485,
+    "files": [
+      "main.cpp",
+      "README.md"
+    ],
+    "build": {
+      "sources": [
+        "main.cpp"
+      ],
+      "build_ok": true,
+      "method": "g++ sdl2",
+      "note": ""
+    },
+    "attempts": 1
+  },
+  {
+    "model": "qwen4-35b-gsq-rco-iq3-s-cpu",
+    "serve_ok": true,
+    "load_s": 32.9,
+    "omp_rc": 1,
+    "omp_run_s": 6703.6,
+    "out_chars": 0,
+    "cpp_loc": 0,
+    "files": [],
+    "build": {
+      "sources": [],
+      "build_ok": false,
+      "method": null,
+      "note": "no C++ sources produced"
+    },
+    "attempts": 2
+  },
+  {
+    "model": "qwen4-35b-vllm-bf16",
+    "serve_ok": true,
+    "load_s": 183.5,
+    "omp_rc": 0,
+    "omp_run_s": 1375.9,
+    "out_chars": 1306,
+    "cpp_loc": 12521,
+    "files": [
+      "CMakeLists.txt",
+      "src/nd.h",
+      "src/slicing.h",
+      "src/slicing.cpp",
+      "src/hull.h",
+      "src/shapes.h",
+      "src/hull.cpp",
+      "src/raster.cpp",
+      "src/app.cpp",
+      "src/shapes.cpp",
+      "src/raster.h",
+      "src/gui.cpp",
+      "deps/raylib/README.md",
+      "deps/raylib/include/rlgl.h",
+      "deps/raylib/include/raylib.h",
+      "deps/raylib/include/raymath.h"
+    ],
+    "build": {
+      "sources": [
+        "src/app.cpp",
+        "src/gui.cpp",
+        "src/hull.cpp",
+        "src/raster.cpp",
+        "src/shapes.cpp",
+        "src/slicing.cpp"
+      ],
+      "build_ok": true,
+      "method": "cmake",
+      "note": ""
+    },
+    "attempts": 2
+  },
+  {
+    "model": "majorana-1-gpu",
+    "serve_ok": true,
+    "load_s": 108.9,
+    "omp_rc": 0,
+    "omp_run_s": 47899.9,
+    "out_chars": 2648,
+    "cpp_loc": 720,
+    "files": [
+      "README.md",
+      "src/main.cpp",
+      "src/shapes.h",
+      "src/shapes.cpp",
+      "src/geometry.h"
+    ],
+    "build": {
+      "sources": [
+        "src/main.cpp",
+        "src/shapes.cpp"
+      ],
+      "build_ok": true,
+      "method": "g++ sdl2",
+      "note": ""
+    },
+    "attempts": 1
+  },
+  {
+    "model": "majorana-1-cpu",
+    "serve_ok": true,
+    "load_s": 27.3,
+    "omp_rc": 1,
+    "omp_run_s": 52253.1,
+    "out_chars": 0,
+    "cpp_loc": 818,
+    "files": [
+      "hyperdim.cpp"
+    ],
+    "build": {
+      "sources": [
+        "hyperdim.cpp"
+      ],
+      "build_ok": true,
+      "method": "g++ sdl2",
+      "note": ""
+    },
+    "attempts": 2
+  }
+]

@@ -1,0 +1,26 @@
+Done. The demo is complete and verified.
+
+## HYPERSECTION — what it is
+
+A single-file C++ terminal app (`hyperdim.cpp`, zero dependencies) showing how 4D/5D objects pass through 3D space. Each frame computes the object's **intersection with the hyperplane $w = s$** (the slice our 3D world sees) as a shaded point cloud, with a software rasterizer + z-buffer — no OpenGL/SDL needed.
+
+**15 shapes:** 5 conventional 3D (sphere, cube, cylinder, cone, torus — static as you move through $w$) and 10 higher-dimensional (hypersphere, tesseract, 16-cell, 5-cell, hyper-cylinder, hyper-shell, hyper-lens, 4D simplex pair, cube shell, 5D penteract-shadow). The contrast is the lesson: 3D shapes don't change; 4D/5D shapes morph as the slider moves.
+
+**Controls / novel features** (from the built-in help): `Left/Right` = extra-dim slider, `Up/Down`+`a/d` = orbit camera, `+/-` = zoom, `[`/`]` = cycle shapes, `Space` = auto-animate through the 4th dimension, `c` = color mode (depth/height/radius/mono), `g` = ghost trail, `v` = shadow, `s` = save frame, `h` = help, `q` = quit. Plus a live HUD (shape, dim, $w$, color mode, slider track, per-shape description) and depth shading.
+
+## Build & run
+```
+g++ -O2 -Wall -Wextra -o hyperdim hyperdim.cpp   # 0 warnings
+./hyperdim
+```
+
+## Verification performed
+- Clean build `-O2 -Wall -Wextra`, exit 0, no stderr.
+- Visual proof via ANSI→PNG: hypersphere slice renders as a disk with a blue→green depth gradient; tesseract at $w{=}{+}0.10$ renders as a distinct form with ghost trail + shadow; HUD/slider/description all present.
+- Slider moves $w$ (confirmed $w{=}{+}0.10$ after two `Right` presses); shape cycling reaches Tesseract; ghost/shadow/color modes confirmed in the captured stream.
+
+## Bugs found & fixed during the session
+1. **Segfault at `-O1/-O2`:** the SLIDER `putf` had 3 format specifiers but only 2 args — `%s` received `wpos`'s bits as a pointer → `strlen` on garbage. Added the missing `row` arg. (`-O0` happened to survive.)
+2. **Depth color clamped to a constant:** passed absolute camera depth ($z_c{\approx}3.4 \Rightarrow t{=}1$) instead of relative depth. Now passes $z_c - 3.4$, giving the proper gradient.
+
+**Skipped / risk:** verified via rendered frames, not by driving a real PTY interactively (mouse-drag orbit not exercised). The 5D penteract is shown as a projected shadow, not a true 4D slice — inherent to displaying a 5D object in 3D.
